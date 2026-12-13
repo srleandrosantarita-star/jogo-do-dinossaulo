@@ -47,12 +47,15 @@ addEventListener('resize',resize);resize();
 
 /* ---------- SAVE ---------- */
 const SAVE_KEY='jogoDinossaulo.v2';
-const NPH=16,zeros=()=>Array(NPH).fill(0);
+const NPH=20,zeros=()=>Array(NPH).fill(0);
 const save={unlocked:1,stars:zeros(),eggs:zeros(),best:zeros(),dino:0,diff:1,gfx:-1,mus:true,sfx:true,seenStory:false,beaten:false};
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s)Object.assign(save,s)}catch(e){}
-/* save antigo de 12 fases: as 4 fases novas entram antes do Vulcão (posição 11) */
-if(!save.np){const NEW=4,AT=10;for(const k of['stars','eggs','best']){const a=save[k];if(Array.isArray(a)&&a.length<NPH){a.splice(AT,0,...Array(NEW).fill(0));a.length=NPH;for(let q=0;q<NPH;q++)a[q]=a[q]||0}}
-  if(save.unlocked>AT+1)save.unlocked+=NEW;save.np=NPH}
+/* saves antigos: as fases novas de cada atualização entram antes do Vulcão */
+{const MIG=[{de:12,at:10,n:4},{de:16,at:14,n:4}];let np=save.np||12;
+  for(const m of MIG)if(np===m.de){for(const k of['stars','eggs','best']){const a=save[k];if(Array.isArray(a))a.splice(m.at,0,...Array(m.n).fill(0))}
+    if(save.unlocked>m.at)save.unlocked+=m.n;np+=m.n}
+  for(const k of['stars','eggs','best']){const a=Array.isArray(save[k])?save[k]:[];a.length=NPH;for(let q=0;q<NPH;q++)a[q]=a[q]||0;save[k]=a}
+  save.unlocked=Math.min(save.unlocked,NPH);save.np=NPH}
 function autoLevel(){return COARSE?1:2}
 function setQuality(l){
   GQ.lvl=l;GQ.res=[1,1.5,2][l];GQ.parts=[90,200,320][l];
@@ -518,6 +521,14 @@ const PHASES=[
   seq:'f.6 rush.10 rock.10 pit.3 f.4 spit.10 hiegg up.2 rock.12 cp ank.10 vert.4 f.3 cage dn.2 rush.12.2 spike.3 sprg cp spit.12.2 crum.8 f.3 rock.12 pitegg.4 steg.12 cp med move.12 f.4 rapt.12.2 hiegg spit.10 f.3 goal'},
  {name:'Mina de Âmbar',biome:'cave',seed:92,color:'#ffa928',desc:'Túneis cheios de âmbar brilhante. E de gêiseres!',
   seq:'f.6 amb.10 tun.12 compy.10.2 gey.12 pit.3 f.3 hiegg drag.10 cp tun.14 spit.10 amb.8 crum.8 f.3 cage gey.12 ank.12 cp rock.12 up.2 sprg dn.2 rapt.12.2 tun.12 pitegg.4 steg.12 cp med amb.10 plat.12 f.3 drag.10.2 egg f.3 goal'},
+ {name:'Recife de Coral',biome:'beach',seed:101,color:'#3fc0d9',desc:'Ilhotas no mar, plataformas que andam e muitos voadores.',
+  seq:'f.8 fly.10 plat.8 f.4 hop.10.2 hiegg move.11 f.4 cp rapt.10 pit.4 f.4 fly.12.2 cage plat.12 f.3 cp crum.8 f.3 rush.12.2 sprg move.12 f.4 spit.10 pitegg.4 cp med fly.12.3 plat.12 f.3 egg f.3 goal'},
+ {name:'Planície dos Gigantes',biome:'savanna',seed:104,color:'#c9a955',desc:'Manadas enormes e espaço de sobra para correr.',
+  seq:'f.8 ank.12 rush.10.2 pit.3 f.4 steg.12 hiegg compy.12.3 cp up.2 rush.12.2 dn.2 cage ank.12 spike.3 cp fly.10.2 sprg pit.4 f.4 steg.12 rapt.12.2 pitegg.4 cp med rush.14.3 hiegg f.3 goal'},
+ {name:'Trilha da Lua Cheia',biome:'night',seed:107,color:'#5a4fb0',desc:'Noite clara, mas cheia de olhos brilhando no mato.',
+  seq:'f.8 plant.8 rapt.10 pit.3 f.4 drag.10.2 hiegg tun.12 cp crum.8 f.3 rapt.12.2 move.11 f.4 cage spit.10 plant.8 cp vert.4 f.3 drag.12.2 sprg dn.2 rapt.12.3 pitegg.4 cp med plat.12 f.3 plant.8 egg f.3 goal'},
+ {name:'Geleira Rachada',biome:'ice',seed:111,color:'#bfe8ff',desc:'Gelo que quebra e chão escorregadio. Vá com calma!',
+  seq:'f.8 crum.8 f.3 rush.10 pit.3 f.4 fly.10.2 hiegg crum.12 f.3 cp ank.12 spike.2 move.12 f.4 cage steg.12 up.2 sprg dn.2 cp crum.12 f.3 rapt.12.2 pitegg.4 fly.12.2 cp med spike.3 move.12 f.4 hiegg f.3 goal'},
  {name:'Vulcão Furioso',biome:'volcano',seed:66,color:'#e0562a',boss:'rex',desc:'O covil de Garra Negra, o ladrão de ovos.',
   seq:'f.6 gey.10 rapt.10 pit.4 f.3 fly.10 crum.8 f.3 spit.10 hiegg cp gey.12 move.12 f.3 steg.12 up.2 sprg spit.12.2 crum.12 f.3 cp rock.10 dn.2 gey.12 cage plat.12 f.3 fly.12.2 pitegg.4 steg.10 rush.10 spit.10 cp med f.3 arena'},
  {name:'Chuva de Meteoros',biome:'meteor',seed:77,color:'#ffb02e',escape:true,desc:'Corra! O fogo vem logo atrás de você!',
@@ -2344,7 +2355,10 @@ function drawSelect(c){
   c.fillStyle=open?'#ffc93f':'#6a6478';rr(c,x0+150,402,270,50,12);c.fill();c.strokeStyle='#fff';c.lineWidth=3;c.stroke();txt(c,open?'ESCOLHER':'BLOQUEADO',x0+285,428,26,open?'#2a1a08':'#d8d4e0','center');uiBtn(x0+150,402,270,50,chooseDino);
   txt(c,G.touch?'Toque em um dinossauro para ver':'Setas para trocar   ·   ENTER para escolher',x0+285,478,15,'#fff','center',3);
 }
-const MAPNODES=[...Array(14)].map((_,i)=>[70+i*50,i%2?335:425]).concat([[800,232],[862,108]]);
+const MAPNODES=(()=>{/* caminho em S: três fileiras (ida, volta, ida) e depois o vulcão */
+  const n=NPH-2,rows=[[80,720,440],[720,80,350],[230,700,262]],r1=Math.min(8,Math.round(n*8/22)),r2=Math.min(8,Math.round(n*8/22)),cnt=[r1,r2,n-r1-r2],out=[];
+  rows.forEach(([a,b,y],k)=>{const m=cnt[k];for(let q=0;q<m;q++)out.push([Math.round(m>1?a+(b-a)*q/(m-1):(a+b)/2),y])});
+  return out.concat([[800,232],[862,108]])})();
 function drawMap(c){
   const t=G.t;
   const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2f8fc7');g.addColorStop(1,'#1c5f93');c.fillStyle=g;c.fillRect(0,0,W,H);
@@ -2353,8 +2367,8 @@ function drawMap(c){
   /* ilha */
   c.beginPath();c.moveTo(30,470);c.quadraticCurveTo(10,330,170,270);c.quadraticCurveTo(350,230,480,190);c.quadraticCurveTo(640,60,840,40);c.quadraticCurveTo(950,70,930,220);c.quadraticCurveTo(900,420,700,470);c.quadraticCurveTo(350,520,30,470);c.closePath();{const ig=c.createLinearGradient(0,40,0,500);ig.addColorStop(0,'#f6e6b0');ig.addColorStop(1,'#d6bd7c');c.save();c.shadowColor='rgba(0,20,50,.6)';c.shadowBlur=26;c.shadowOffsetY=9;c.fillStyle=ig;c.fill();c.restore()}c.strokeStyle='#a58c55';c.lineWidth=6;c.stroke();
   /* regiões */
-  MAPNODES.forEach((n,i)=>{const col=PHASES[i].color;c.globalAlpha=.55;c.fillStyle=col;c.beginPath();c.ellipse(n[0],n[1],48,56,0,0,TAU);c.fill();c.globalAlpha=1});
-  for(const[dx,dy,dn,ds]of[[48,372,'palm',.42],[150,288,'fern',.7],[118,455,'fern',.7],[255,292,'cactus',.75],[262,458,'acacia',.36],[345,292,'palm',.3],[420,452,'crystal',.8],[455,290,'bigmush',.42],[520,452,'pine',.3],[565,290,'palm',.32],[620,452,'fern',.7],[665,290,'cactus',.7],[720,452,'crystal',.7],[860,300,'pine',.3],[720,250,'burnt',.42]])drawDeco(c,{n:dn,x:dx,y:dy,s:ds,f:1});
+  MAPNODES.forEach((n,i)=>{const col=PHASES[i].color;c.globalAlpha=.55;c.fillStyle=col;c.beginPath();c.ellipse(n[0],n[1],46,44,0,0,TAU);c.fill();c.globalAlpha=1});
+  for(const[dx,dy,dn,ds]of[[790,452,'palm',.36],[860,420,'pine',.3],[905,330,'pine',.28],[780,360,'cactus',.6],[150,300,'fern',.6],[560,205,'bigmush',.36],[460,215,'pine',.26],[720,250,'burnt',.42]])drawDeco(c,{n:dn,x:dx,y:dy,s:ds,f:1});
   /* vulcão */
   c.beginPath();c.moveTo(748,230);c.lineTo(808,110);c.lineTo(838,110);c.lineTo(896,230);c.closePath();c.fillStyle='#4a2a2a';c.fill();c.fillStyle='#ff8a2e';c.beginPath();c.ellipse(823,110,16,6,0,0,TAU);c.fill();
   for(let i=0;i<4;i++){const u=(t*.3+i*.25)%1;c.fillStyle='rgba(60,50,55,'+(.6-u*.6)+')';c.beginPath();c.arc(823+Math.sin(u*7)*14,104-u*70,8+u*20,0,TAU);c.fill()}
