@@ -1,6 +1,6 @@
 /* Guarda o jogo no aparelho para jogar sem internet.
    Sempre tenta a versão nova primeiro; sem internet, usa a guardada. */
-const CACHE = 'dinossaulo-4';
+const CACHE = 'dinossaulo-5';
 const FILES = ['./', 'index.html', 'icone.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
