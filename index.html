@@ -2802,7 +2802,7 @@ const Intro=(()=>{
   const v=document.getElementById('intro-vid'),gate=document.getElementById('intro-gate'),skip=document.getElementById('intro-skip');
   /* [segundo do vídeo, fala do locutor] */
   const FALAS=[
-    [0.8,'Este joguinho foi criado especialmente para o Bernardo e a Sofia.'],
+    [0.8,'Este joguinho foi criado especialmente para o Bernardo e a Sofia.'],  /* na tela é SOPHIA; aqui fica "Sofia" para a voz pronunciar certo */
     [5.3,'Mesmo longe, vocês moram no meu coração.'],
     [8.1,'Com carinho, Leandro.'],
     [13.65,'Soluções da Internet apresenta...'],
@@ -2903,7 +2903,7 @@ const Intro=(()=>{
     if(document.hidden){try{v.pause()}catch(e){}if(TTS)try{TTS.cancel()}catch(e){}falando=0;alvo=1;ocupadoAte=0}
     else{const p=v.play();if(p&&p.catch)p.catch(()=>{})}
   });
-  v.src='abertura.mp4';
+  v.src='abertura.mp4?v=2';
   return{comecar,fim,esperando:()=>!rodando&&gate.style.display!=='none'};
 })();
 requestAnimationFrame(frame);
